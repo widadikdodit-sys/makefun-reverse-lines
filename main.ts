@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
+// Reverse the LF-separated lines of a buffer, byte for byte.
 function reverseLines(data) {
   const n = data.length;
   if (n === 0) return data;
