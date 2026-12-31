@@ -12,12 +12,15 @@ function reverseLines(data) {
     }
   }
   if (start < data.length) lines.push(data.subarray(start));
-  lines.reverse();
-  const parts = [];
-  for (const line of lines) {
-    parts.push(line, Buffer.from([0x0a]));
+  // One preallocated output: each line's bytes plus its LF. The output is
+  // the input size, or one byte more when the last line had no LF.
+  const out = Buffer.allocUnsafe(data.length + (data[data.length - 1] === 0x0a ? 0 : 1));
+  let pos = 0;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    pos += lines[i].copy(out, pos);
+    out[pos++] = 0x0a;
   }
-  return Buffer.concat(parts);
+  return out;
 }
 
 const arg = process.argv[2];
